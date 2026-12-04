@@ -1,67 +1,164 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+
+interface UserProfile {
+  id: string;
+  email: string;
+  first_name: string | null;
+  phone_number: string | null;
+  loyalty_card: {
+    card_number: string;
+    points_balance: number;
+    barcode_format: string;
+  };
+}
+
+export default function HomePage() {
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        // Sprawdzamy typowe klucze w localStorage, pod którymi login/page.tsx może zapisywać access_token
+        const token =
+          localStorage.getItem('access_token') ||
+          localStorage.getItem('token');
+
+        if (!token) {
+          setUser(null);
+          setLoading(false);
+          return;
+        }
+
+        const response = await fetch('/users/me', {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (response.ok) {
+          const result = await response.json();
+          if (result.success && result.data) {
+            setUser(result.data);
+          }
+        } else {
+          // Jeśli token wygasł lub jest nieprawidłowy (HTTP 401), czyścimy stan
+          setUser(null);
+        }
+      } catch (error) {
+        console.error('Błąd podczas pobierania danych użytkownika:', error);
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUser();
+  }, []);
+
+  // Jeśli użytkownik nie podał imienia przy rejestracji (first_name === null), wyświetlamy jego e-mail
+  const displayName = user?.first_name || user?.email;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen bg-gray-50 text-gray-900">
+      {/* Pasek górny */}
+      <header className="fixed top-0 left-0 right-0 z-50 flex h-16 items-center justify-between border-b border-gray-200 bg-white px-6 shadow-sm">
+        {/* Lewy górny róg: Logo + dynamiczne powitanie */}
+        <div className="flex items-center gap-3">
+          <Image
+            src="/logo.png"
+            alt="Logo aplikacji"
+            width={36}
+            height={36}
+            className="object-contain"
+          />
+          {!loading && displayName && (
+            <span className="text-sm font-medium text-gray-700">
+              Witaj, <strong className="font-semibold text-gray-900">{displayName}</strong>
+            </span>
+          )}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        {/* Prawy górny róg: Przycisk logowania widoczny tylko dla niezalogowanych */}
+        <div>
+          {!loading && !user && (
+            <Link
+              href="/login"
+              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
+            >
+              Logowanie
+            </Link>
+          )}
+        </div>
+      </header>
+
+      {/* Pasek boczny po lewej stronie */}
+      <aside className="fixed top-16 left-0 bottom-0 z-40 w-64 border-r border-gray-200 bg-white p-4">
+        <nav className="flex flex-col space-y-2">
+          <Link
+            href="/"
+            className="rounded-lg bg-blue-50 px-4 py-2.5 text-sm font-medium text-blue-700 transition-colors"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            Pulpit
+          </Link>
+
+          <Link
+            href="/lista"
+            className="rounded-lg bg-blue-50 px-4 py-2.5 text-sm font-medium text-blue-700 transition-colors"
           >
-            Documentation
-          </a>
+            Lista Zakupów
+          </Link>
+
+          <Link
+            href="/karta"
+            className="rounded-lg bg-blue-50 px-4 py-2.5 text-sm font-medium text-blue-700 transition-colors"
+          >
+            Karta
+          </Link>
+
+          <Link
+            href="/kupony"
+            className="rounded-lg bg-blue-50 px-4 py-2.5 text-sm font-medium text-blue-700 transition-colors"
+          >
+            Kupony
+          </Link>
+
+          <Link
+            href="/profil"
+            className="rounded-lg bg-blue-50 px-4 py-2.5 text-sm font-medium text-blue-700 transition-colors"
+          >
+            Profil
+          </Link>
+        </nav>
+      </aside>
+
+      {/* Główna treść strony */}
+      <main className="pt-16 pl-64">
+        <div className="p-8">
+          <h1 className="mb-4 text-2xl font-bold">Witaj w aplikacji Dino!</h1>
+          <p className="mb-6 text-gray-600">
+            Przewiń stronę w dół, aby zobaczyć, że górny oraz lewy pasek pozostają na swoim miejscu.
+          </p>
+
+          {/* Przykładowa zawartość generująca scrollowanie */}
+          <div className="space-y-4">
+            {Array.from({ length: 15 }).map((_, i) => (
+              <div
+                key={i}
+                className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm"
+              >
+                <h2 className="text-lg font-semibold">Sekcja {i + 1}</h2>
+                <p className="mt-2 text-gray-600">
+                  Przykładowa treść strony demonstracyjnej, dzięki której można przetestować
+                  działanie stałych pasków nawigacyjnych.
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </main>
     </div>
