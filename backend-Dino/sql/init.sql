@@ -44,7 +44,64 @@ CREATE TABLE receipts (
     items_json JSONB NOT NULL                       -- Elastyczna lista produktów z paragonu zapisana jako binarny JSON
 );
 
+-- 5. Tabela sklepów Dino (BE-4)
+CREATE TABLE stores (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    store_code VARCHAR(20) UNIQUE NOT NULL,
+    name VARCHAR(150) NOT NULL,
+    city VARCHAR(100) NOT NULL,
+    address VARCHAR(255) NOT NULL,
+    postal_code VARCHAR(10) NOT NULL,
+    opening_hours VARCHAR(100) NOT NULL DEFAULT '06:00 - 22:30',
+    latitude NUMERIC(9, 6),
+    longitude NUMERIC(9, 6),
+    is_active BOOLEAN DEFAULT TRUE
+);
+
+-- 6. Tabela promocji / katalogu przecenionych produktów (BE-3, US-06)
+CREATE TABLE promotions (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    title VARCHAR(200) NOT NULL,
+    description TEXT,
+    category VARCHAR(100) NOT NULL,
+    regular_price NUMERIC(10, 2) NOT NULL,
+    promo_price NUMERIC(10, 2) NOT NULL,
+    discount_label VARCHAR(50),
+    unit VARCHAR(50) DEFAULT 'szt.',
+    image_url VARCHAR(500),
+    requires_app_card BOOLEAN DEFAULT FALSE,
+    valid_from DATE NOT NULL,
+    valid_to DATE NOT NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 7. Tabela gazetek promocyjnych (BE-3, US-05)
+CREATE TABLE leaflets (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    title VARCHAR(200) NOT NULL,
+    valid_from DATE NOT NULL,
+    valid_to DATE NOT NULL,
+    cover_image_url VARCHAR(500),
+    is_current BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 8. Tabela stron gazetki promocyjnej (relacja 1:N z leaflets)
+CREATE TABLE leaflet_pages (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    leaflet_id UUID NOT NULL REFERENCES leaflets(id) ON DELETE CASCADE,
+    page_number INTEGER NOT NULL,
+    image_url VARCHAR(500) NOT NULL,
+    title VARCHAR(200),
+    UNIQUE (leaflet_id, page_number)
+);
+
 -- Indeksy przyspieszające najczęstsze zapytania (logowanie po e-mailu oraz skanowanie karty przy kasie)
 CREATE INDEX idx_users_email ON users(email);
 CREATE INDEX idx_loyalty_card_number ON loyalty_cards(card_number);
 CREATE INDEX idx_receipts_user_id ON receipts(user_id);
+CREATE INDEX idx_stores_city ON stores(city);
+CREATE INDEX idx_promotions_category ON promotions(category);
+CREATE INDEX idx_promotions_valid_dates ON promotions(valid_from, valid_to);
+CREATE INDEX idx_leaflet_pages_leaflet_id ON leaflet_pages(leaflet_id);
