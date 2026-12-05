@@ -16,6 +16,52 @@ interface UserProfile {
   };
 }
 
+interface PromotionalProduct {
+  id: number;
+  name: string;
+  image: string;
+  promo: string;
+}
+
+const promotionalProducts: PromotionalProduct[] = [
+  {
+    id: 1,
+    name: 'Kawa ziarnista Arabica 1kg',
+    image: '/brak_obrazka.jpg', // Upewnij się, że pliki istnieją w public/products/
+    promo: '-25% z kartą lojalnościową',
+  },
+  {
+    id: 2,
+    name: 'Oliwa z oliwek Extra Virgin 750ml',
+    image: '/brak_obrazka.jpg',
+    promo: 'Drugi produkt 50% taniej',
+  },
+  {
+    id: 3,
+    name: 'Miód wielokwiatowy naturalny 400g',
+    image: '/brak_obrazka.jpg',
+    promo: 'Cena specjalna: 19,99 zł',
+  },
+  {
+    id: 4,
+    name: 'Herbata zielona liściasta 200g',
+    image: '/brak_obrazka.jpg',
+    promo: '2 + 1 gratis',
+  },
+  {
+    id: 5,
+    name: 'Masło ekstra 82% 200g',
+    image: '/brak_obrazka.jpg',
+    promo: '3 + 1 gratis z aplikacją',
+  },
+  {
+    id: 6,
+    name: 'Sok pomarańczowy 100% 1L',
+    image: '/brak_obrazka.jpg',
+    promo: '-30% przy zakupie 2 szt.',
+  },
+];
+
 export default function HomePage() {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -72,15 +118,11 @@ export default function HomePage() {
           <Image
             src="/logo.png"
             alt="Logo aplikacji"
-            width={36}
+            width={120}
             height={36}
+            style={{ width: "auto", height: "auto" }}
             className="object-contain"
           />
-          {!loading && displayName && (
-            <span className="text-sm font-medium text-gray-700">
-              Witaj, <strong className="font-semibold text-gray-900">{displayName}</strong>
-            </span>
-          )}
         </div>
 
         {/* Prawy górny róg: Przycisk logowania widoczny tylko dla niezalogowanych */}
@@ -88,7 +130,7 @@ export default function HomePage() {
           {!loading && !user && (
             <Link
               href="/login"
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
+              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700"
             >
               Logowanie
             </Link>
@@ -101,35 +143,35 @@ export default function HomePage() {
         <nav className="flex flex-col space-y-2">
           <Link
             href="/"
-            className="rounded-lg bg-blue-50 px-4 py-2.5 text-sm font-medium text-blue-700 transition-colors"
+            className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-black-700 transition-colors"
           >
             Pulpit
           </Link>
 
           <Link
             href="/lista"
-            className="rounded-lg bg-blue-50 px-4 py-2.5 text-sm font-medium text-blue-700 transition-colors"
+            className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-black-700 transition-colors"
           >
             Lista Zakupów
           </Link>
 
           <Link
             href="/karta"
-            className="rounded-lg bg-blue-50 px-4 py-2.5 text-sm font-medium text-blue-700 transition-colors"
+            className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-black-700 transition-colors"
           >
             Karta
           </Link>
 
           <Link
             href="/kupony"
-            className="rounded-lg bg-blue-50 px-4 py-2.5 text-sm font-medium text-blue-700 transition-colors"
+            className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-black-700 transition-colors"
           >
             Kupony
           </Link>
 
           <Link
             href="/profil"
-            className="rounded-lg bg-blue-50 px-4 py-2.5 text-sm font-medium text-blue-700 transition-colors"
+            className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-black-700 transition-colors"
           >
             Profil
           </Link>
@@ -141,21 +183,39 @@ export default function HomePage() {
         <div className="p-8">
           <h1 className="mb-4 text-2xl font-bold">Witaj w aplikacji Dino!</h1>
           <p className="mb-6 text-gray-600">
-            Przewiń stronę w dół, aby zobaczyć, że górny oraz lewy pasek pozostają na swoim miejscu.
+            Sprawdź aktualne promocje przygotowane specjalnie dla Ciebie.
           </p>
 
-          {/* Przykładowa zawartość generująca scrollowanie */}
-          <div className="space-y-4">
-            {Array.from({ length: 15 }).map((_, i) => (
+          {/* Siatka produktów w promocji (2 kolumny) */}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {promotionalProducts.map((product) => (
               <div
-                key={i}
-                className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm"
+                key={product.id}
+                className="flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md"
               >
-                <h2 className="text-lg font-semibold">Sekcja {i + 1}</h2>
-                <p className="mt-2 text-gray-600">
-                  Przykładowa treść strony demonstracyjnej, dzięki której można przetestować
-                  działanie stałych pasków nawigacyjnych.
-                </p>
+                {/* Obrazek produktu */}
+                <div className="relative h-48 w-full bg-gray-100">
+                  <Image
+                    src={product.image}
+                    alt={product.name}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    loading="eager"
+                    className="object-cover"
+                  />
+                </div>
+
+                {/* Treść kafelka: promocja i nazwa produktu */}
+                <div className="flex flex-1 flex-col justify-between p-5">
+                  <div>
+                    <span className="inline-block rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
+                      {product.promo}
+                    </span>
+                    <h2 className="mt-3 text-lg font-semibold text-gray-900">
+                      {product.name}
+                    </h2>
+                  </div>
+                </div>
               </div>
             ))}
           </div>
