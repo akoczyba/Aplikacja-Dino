@@ -143,35 +143,35 @@ export default function HomePage() {
         <nav className="flex flex-col space-y-2">
           <Link
             href="/"
-            className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-black-700 transition-colors"
+            className="rounded-lg bg-red-500 px-4 py-2.5 text-sm font-medium text-white transition-colors"
           >
             Pulpit
           </Link>
 
           <Link
             href="/lista"
-            className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-black-700 transition-colors"
+            className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-black-700 transition-colors hover:bg-red-200"
           >
             Lista Zakupów
           </Link>
 
           <Link
             href="/karta"
-            className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-black-700 transition-colors"
+            className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-black-700 transition-colors hover:bg-red-200"
           >
             Karta
           </Link>
 
           <Link
             href="/kupony"
-            className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-black-700 transition-colors"
+            className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-black-700 transition-colors hover:bg-red-200"
           >
             Kupony
           </Link>
 
           <Link
             href="/profil"
-            className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-black-700 transition-colors"
+            className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-black-700 transition-colors hover:bg-red-200"
           >
             Profil
           </Link>
