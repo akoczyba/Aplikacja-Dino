@@ -1,0 +1,184 @@
+{
+    "stores": [
+        {
+            "store_code": "DINO-1042",
+            "name": "Market Dino Częstochowa - Północ",
+            "city": "Częstochowa",
+            "address": "ul. Fieldorfa-Nila 18",
+            "postal_code": "42-224",
+            "opening_hours": "06:00 - 22:30",
+            "latitude": 50.843120,
+            "longitude": 19.124580
+        },
+        {
+            "store_code": "DINO-1185",
+            "name": "Market Dino Częstochowa - Raków",
+            "city": "Częstochowa",
+            "address": "al. Pokoju 44",
+            "postal_code": "42-207",
+            "opening_hours": "06:00 - 22:30",
+            "latitude": 50.779450,
+            "longitude": 19.148910
+        },
+        {
+            "store_code": "DINO-2014",
+            "name": "Market Dino Krotoszyn - Centrum",
+            "city": "Krotoszyn",
+            "address": "ul. Ostrowska 122",
+            "postal_code": "63-700",
+            "opening_hours": "06:00 - 23:00",
+            "latitude": 51.694810,
+            "longitude": 17.456120
+        },
+        {
+            "store_code": "DINO-3091",
+            "name": "Market Dino Wrocław - Krzyki",
+            "city": "Wrocław",
+            "address": "ul. Zwycięska 25",
+            "postal_code": "53-033",
+            "opening_hours": "06:00 - 22:30",
+            "latitude": 51.061940,
+            "longitude": 17.008730
+        }
+    ],
+    "promotions": [
+        {
+            "title": "Mleko UHT 3,2% Wypasione 1L",
+            "description": "Cena obowiązuje przy zakupie 6 sztuk. Limit 12 sztuk na kartę Dino.",
+            "category": "Nabiał",
+            "regular_price": 4.29,
+            "promo_price": 2.99,
+            "discount_label": "-30%",
+            "unit": "szt.",
+            "image_url": "https://placehold.co/400x400/e60000/ffffff?text=Mleko+3.2%25",
+            "requires_app_card": true,
+            "valid_from": "2026-12-01",
+            "valid_to": "2026-12-31"
+        },
+        {
+            "title": "Masło Ekstra Polskie 82% 200g",
+            "description": "Świeże masło ekstra z polskich mleczarni. Limit 3 kostki dziennie.",
+            "category": "Nabiał",
+            "regular_price": 7.99,
+            "promo_price": 4.99,
+            "discount_label": "-37%",
+            "unit": "szt.",
+            "image_url": "https://placehold.co/400x400/e60000/ffffff?text=Maslo+Ekstra",
+            "requires_app_card": true,
+            "valid_from": "2026-12-01",
+            "valid_to": "2026-12-31"
+        },
+        {
+            "title": "Polędwica Sopocka Agro-Rydzyna",
+            "description": "Wędlina tradycyjnie wędzona z polskiej wieprzowiny. Cena za 1 kg.",
+            "category": "Mięso i wędliny",
+            "regular_price": 34.90,
+            "promo_price": 24.90,
+            "discount_label": "-28%",
+            "unit": "kg",
+            "image_url": "https://placehold.co/400x400/e60000/ffffff?text=Poledwica+Sopocka",
+            "requires_app_card": false,
+            "valid_from": "2026-12-01",
+            "valid_to": "2026-12-31"
+        },
+        {
+            "title": "Filet z piersi kurczaka świeży",
+            "description": "Mięso drobiowe klasy A, pakowane próżniowo.",
+            "category": "Mięso i wędliny",
+            "regular_price": 23.99,
+            "promo_price": 17.49,
+            "discount_label": "-27%",
+            "unit": "kg",
+            "image_url": "https://placehold.co/400x400/e60000/ffffff?text=Filet+z+Kurczaka",
+            "requires_app_card": true,
+            "valid_from": "2026-12-01",
+            "valid_to": "2026-12-31"
+        },
+        {
+            "title": "Mandarynki Klementynki luz",
+            "description": "Słodkie, soczyste mandarynki prosto z dostawy.",
+            "category": "Owoce i warzywa",
+            "regular_price": 8.99,
+            "promo_price": 5.49,
+            "discount_label": "-39%",
+            "unit": "kg",
+            "image_url": "https://placehold.co/400x400/2e7d32/ffffff?text=Mandarynki",
+            "requires_app_card": false,
+            "valid_from": "2026-12-01",
+            "valid_to": "2026-12-31"
+        },
+        {
+            "title": "Pomidory malinowe polskie",
+            "description": "Aromatyczne pomidory malinowe z polskich szklarni.",
+            "category": "Owoce i warzywa",
+            "regular_price": 14.99,
+            "promo_price": 9.99,
+            "discount_label": "-33%",
+            "unit": "kg",
+            "image_url": "https://placehold.co/400x400/2e7d32/ffffff?text=Pomidory+Malinowe",
+            "requires_app_card": false,
+            "valid_from": "2026-12-01",
+            "valid_to": "2026-12-31"
+        },
+        {
+            "title": "Kawa ziarnista Lavazza Qualita Oro 1kg",
+            "description": "100% Arabica o łagodnym, kwiatowo-owocowym aromacie.",
+            "category": "Napoje i kawa",
+            "regular_price": 74.99,
+            "promo_price": 54.99,
+            "discount_label": "-27%",
+            "unit": "op.",
+            "image_url": "https://placehold.co/400x400/1565c0/ffffff?text=Lavazza+1kg",
+            "requires_app_card": true,
+            "valid_from": "2026-12-01",
+            "valid_to": "2026-12-31"
+        },
+        {
+            "title": "Woda mineralna Cisowianka niegazowana 6x1,5L",
+            "description": "Zgrzewka 6 butelek. Cena za zestaw.",
+            "category": "Napoje i kawa",
+            "regular_price": 14.94,
+            "promo_price": 10.74,
+            "discount_label": "-28%",
+            "unit": "zgrz.",
+            "image_url": "https://placehold.co/400x400/1565c0/ffffff?text=Cisowianka+6x1.5L",
+            "requires_app_card": false,
+            "valid_from": "2026-12-01",
+            "valid_to": "2026-12-31"
+        }
+    ],
+    "leaflet": {
+        "title": "Gazetka Promocyjna Dino — Świąteczne Oszczędzanie",
+        "valid_from": "2026-12-01",
+        "valid_to": "2026-12-31",
+        "cover_image_url": "https://placehold.co/800x1120/e60000/ffffff?text=Gazetka+Dino+Okladka",
+        "is_current": true,
+        "pages": [
+            {
+                "page_number": 1,
+                "title": "Okładka — Hity Tygodnia z Kartą Dino",
+                "image_url": "https://placehold.co/800x1120/e60000/ffffff?text=Strona+1+-+Hity+Tygodnia"
+            },
+            {
+                "page_number": 2,
+                "title": "Świeże owoce i warzywa prosto z pola",
+                "image_url": "https://placehold.co/800x1120/2e7d32/ffffff?text=Strona+2+-+Owoce+i+Warzywa"
+            },
+            {
+                "page_number": 3,
+                "title": "Mięso i wędliny z zakładów Agro-Rydzyna",
+                "image_url": "https://placehold.co/800x1120/b71c1c/ffffff?text=Strona+3+-+Mieso+i+Wedliny"
+            },
+            {
+                "page_number": 4,
+                "title": "Nabiał, pieczywo i artykuły śniadaniowe",
+                "image_url": "https://placehold.co/800x1120/1565c0/ffffff?text=Strona+4+-+Nabial+i+Pieczywo"
+            },
+            {
+                "page_number": 5,
+                "title": "Słodycze, kawa i napoje na święta",
+                "image_url": "https://placehold.co/800x1120/6a1b9a/ffffff?text=Strona+5+-+Slodycze+i+Kawa"
+            }
+        ]
+    }
+}
