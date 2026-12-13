@@ -19,5 +19,5 @@
 ## Oczekiwany rezultat (Expected Result)
 - Każda pozycja otwiera ekran aplikacji (status 200).
 
-## Wynik wykonania (13.12.2026, `develop` @ `a500364`)
+## Wynik wykonania (13.12.2026, `develop` @ `aa19759`)
 **Failed**. „Kupony” (`/kupony`) zwraca stronę 404 „This page could not be found.”. Zgłoszenie: [BUG-E2E-06](../../zgloszenia-bledow/E2E-sciezka-uzytkownika/BUG-E2E-06_pozycja_menu_kupony_prowadzi_do_404.md).

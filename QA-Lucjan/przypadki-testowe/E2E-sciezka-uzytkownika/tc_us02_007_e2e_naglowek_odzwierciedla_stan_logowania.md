@@ -20,5 +20,5 @@
 ## Oczekiwany rezultat (Expected Result)
 - Na każdym ekranie nagłówek pokazuje zalogowanego użytkownika; przycisk „Logowanie” nie jest widoczny.
 
-## Wynik wykonania (13.12.2026, `develop` @ `a500364`)
+## Wynik wykonania (13.12.2026, `develop` @ `aa19759`)
 **Failed**. Na `/` widoczne „Cześć, Marcin”; na `/karta` i `/profil` zawsze widoczny przycisk „Logowanie”. Zgłoszenie: [BUG-E2E-05](../../zgloszenia-bledow/E2E-sciezka-uzytkownika/BUG-E2E-05_naglowek_pokazuje_logowanie_mimo_zalogowania.md).

@@ -1,7 +1,7 @@
 # Przypadek testowy: TC-US04-002
 
 **ID:** TC-US04-002
-**Tytuł:** Naliczenie punktów w trybie demo zapisuje saldo na koncie
+**Tytuł:** Naliczenie punktów w trybie demo: zapis w bazie, widoczność na Karcie i w Profilu
 **Epik / User Story:** EPIC-02 / US-04: Naliczanie punktów - tryb demo (GitHub #4)
 **Priorytet MoSCoW:** MUST HAVE
 **Persona:** Marcin – 20 l., student szukający oszczędności
@@ -18,12 +18,13 @@
 
 ## Kroki testowe
 1. Otwórz `/karta` i kliknij „Demo: +50 pkt”.
-2. Sprawdź saldo w bazie / w `GET /users/me`.
-3. Odśwież stronę.
+2. Sprawdź saldo w bazie danych.
+3. Przejdź do zakładki „Profil”.
 
 ## Oczekiwany rezultat (Expected Result)
-- `POST /users/me/loyalty/demo-points` do API → `200`.
-- Saldo w bazie i na ekranie: 50 pkt; po odświeżeniu nadal 50 pkt.
+- `POST /users/me/loyalty/demo-points` do API → `200`, saldo w bazie: 50 pkt.
+- Nowe saldo (50 pkt) natychmiast widoczne na ekranie Karty.
+- To samo saldo widoczne w zakładce „Profil”.
 
-## Wynik wykonania (13.12.2026, `develop` @ `a500364`)
-**Failed**. Żądanie trafia do `localhost:3000` → `404`; ekran pokazuje 170 pkt z dopiskiem „(lokalnie)”, w bazie saldo 0 pkt. Zgłoszenie: [BUG-E2E-02](../../zgloszenia-bledow/E2E-sciezka-uzytkownika/BUG-E2E-02_punkty_demo_naliczane_tylko_lokalnie.md).
+## Wynik wykonania (13.12.2026, `develop` @ `aa19759`)
+**Failed**. Żądanie trafia do `localhost:3000` → `404`. Karta pokazuje 170 pkt z dopiskiem „(lokalnie)”, w bazie saldo 0 pkt, Profil pokazuje 120 pkt (dane demo, BUG-E2E-03). Zgłoszenie: [BUG-E2E-02](../../zgloszenia-bledow/E2E-sciezka-uzytkownika/BUG-E2E-02_punkty_demo_naliczane_tylko_lokalnie.md).

@@ -20,5 +20,5 @@
 ## Oczekiwany rezultat (Expected Result)
 - Widoczne dane konta testowego: imię „Marcin”, e-mail `e2e.marcin.01@dino-test.pl`, karta `2907072111102`, saldo 0 pkt, push wyłączone.
 
-## Wynik wykonania (13.12.2026, `develop` @ `a500364`)
+## Wynik wykonania (13.12.2026, `develop` @ `aa19759`)
 **Failed**. Widoczne dane demo: „Jan”, `test@email.pl`, karta `2901234567890`, 120 pkt, push „Włączone”. Zgłoszenie: [BUG-E2E-03](../../zgloszenia-bledow/E2E-sciezka-uzytkownika/BUG-E2E-03_profil_pokazuje_dane_demo_bledny_url_api.md).
