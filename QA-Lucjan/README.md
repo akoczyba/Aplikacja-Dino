@@ -11,6 +11,16 @@
 | `raporty-z-testow/` | Raporty wg `raport-z-testow.md`: osobny dla każdej User Story oraz raport zbiorczy `raport_zbiorczy_QA-4.md` |
 | `zgloszenia-bledow/` | Zgłoszenia defektów wg `szablon-zgloszenie-buga.md` |
 
+## Testy E2E ścieżki użytkownika (Sprint 3)
+
+Manualne testy E2E pełnej ścieżki po połączeniu Frontendu z Backendem: rejestracja, logowanie i DinoKarta (US-01 – US-04).
+
+- Przypadki testowe: `przypadki-testowe/E2E-sciezka-uzytkownika/` (11 TC, każdy z sekcją „Wynik wykonania”)
+- Zgłoszenia błędów: `zgloszenia-bledow/E2E-sciezka-uzytkownika/` (BUG-E2E-01 … BUG-E2E-06)
+- Raport: `raporty-z-testow/raport_E2E_sciezka_uzytkownika.md`
+
+Środowisko: backend `uvicorn app.main:app --port 8000` (katalog `backend-Dino`, PostgreSQL `dino_db`) oraz frontend `npm run dev` (katalog `aplikacja_dino`, port 3000).
+
 ## Mapowanie User Stories (wg Product Backlogu)
 
 | User Story | Epik | Endpointy | Plik testów |
