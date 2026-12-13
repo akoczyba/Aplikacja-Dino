@@ -27,5 +27,5 @@
 - Token zapisany w `localStorage` pod kluczem `access_token`.
 - W bazie: użytkownik, karta o numerze `290…` (13 cyfr) z saldem 0 pkt, zgody zgodne z formularzem.
 
-## Wynik wykonania (13.12.2026, `develop` @ `a500364`)
+## Wynik wykonania (13.12.2026, `develop` @ `aa19759`)
 **Passed**. Zgodny z oczekiwanym. Karta `2907072111102`, saldo 0 pkt, `marketing_push = false`.

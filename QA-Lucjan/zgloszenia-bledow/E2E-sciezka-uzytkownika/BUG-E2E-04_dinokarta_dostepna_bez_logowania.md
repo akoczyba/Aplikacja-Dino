@@ -8,7 +8,7 @@ Tagi: bug
 **ID:** BUG-E2E-04
 **Powiązane User Story / Epic:** US-03 (#3) / EPIC-02 – DinoKarta i program lojalnościowy
 **Środowisko:** Local – Windows 11; backend FastAPI (`uvicorn`, port 8000) + PostgreSQL 16; frontend Next.js 16 (`npm run dev`, port 3000); przeglądarka Chromium
-**Wersja / Gałąź / Commit:** `develop` @ `a500364`
+**Wersja / Gałąź / Commit:** `develop` @ `aa19759`
 **Priorytet:** Major
 **Przypisany do:** Jakub Góra – UX/Frontend
 **Wykryty w:** [TC-US03-003](../../przypadki-testowe/E2E-sciezka-uzytkownika/tc_us03_003_e2e_dinokarta_bez_logowania.md) – testy E2E ścieżki użytkownika, 13.12.2026
