@@ -9,6 +9,7 @@ from sqlalchemy import (
     Date,
     Text,
     UniqueConstraint,
+    Numeric,
 )
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.orm import relationship
@@ -177,3 +178,34 @@ class LeafletPage(Base):
     title = Column(String(200), nullable=True)
 
     leaflet = relationship("Leaflet", back_populates="pages")
+
+
+class ShoppingListItem(Base):
+    """Model ORM odpowiadający tabeli 'shopping_list_items' (Lista Zakupów US-07 – US-09)."""
+
+    __tablename__ = "shopping_list_items"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    promotion_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey("promotions.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    name = Column(String(200), nullable=False)
+    quantity = Column(Integer, nullable=False, default=1)
+    unit = Column(String(30), nullable=False, default="szt.")
+    estimated_price = Column(Numeric(10, 2), nullable=True)
+    is_purchased = Column(Boolean, nullable=False, default=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+    user = relationship("User")
+    promotion = relationship("Promotion")
