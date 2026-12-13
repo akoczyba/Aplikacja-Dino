@@ -97,6 +97,23 @@ CREATE TABLE leaflet_pages (
     UNIQUE (leaflet_id, page_number)
 );
 
+
+-- 9. Tabela pozycji listy zakupów użytkownika (relacja 1:N z users, opcjonalnie z promotions)
+CREATE TABLE shopping_list_items (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    promotion_id UUID REFERENCES promotions(id) ON DELETE SET NULL,
+    name VARCHAR(200) NOT NULL,
+    quantity INTEGER NOT NULL DEFAULT 1,
+    unit VARCHAR(30) NOT NULL DEFAULT 'szt.',
+    estimated_price NUMERIC(10, 2),
+    is_purchased BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+
+
 -- Indeksy przyspieszające najczęstsze zapytania (logowanie po e-mailu oraz skanowanie karty przy kasie)
 CREATE INDEX idx_users_email ON users(email);
 CREATE INDEX idx_loyalty_card_number ON loyalty_cards(card_number);
@@ -105,3 +122,5 @@ CREATE INDEX idx_stores_city ON stores(city);
 CREATE INDEX idx_promotions_category ON promotions(category);
 CREATE INDEX idx_promotions_valid_dates ON promotions(valid_from, valid_to);
 CREATE INDEX idx_leaflet_pages_leaflet_id ON leaflet_pages(leaflet_id);
+CREATE INDEX idx_shopping_list_user_id ON shopping_list_items(user_id);
+CREATE INDEX idx_stores_postal_code ON stores(postal_code);
