@@ -22,5 +22,5 @@
 ## Oczekiwany rezultat (Expected Result)
 - Posiadacz „Marcin”, saldo 0 pkt, kod kreskowy EAN13 z numerem `2907072111102`.
 
-## Wynik wykonania (13.12.2026, `develop` @ `a500364`)
+## Wynik wykonania (13.12.2026, `develop` @ `aa19759`)
 **Failed**. Posiadacz „Jan”, saldo 120 pkt, numer `2901234567890` (dane demo). Zgłoszenie: [BUG-E2E-01](../../zgloszenia-bledow/E2E-sciezka-uzytkownika/BUG-E2E-01_dinokarta_pokazuje_dane_demo_zamiast_karty_uzytkownika.md).

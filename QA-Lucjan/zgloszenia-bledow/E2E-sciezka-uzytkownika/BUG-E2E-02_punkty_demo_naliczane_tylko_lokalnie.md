@@ -8,7 +8,7 @@ Tagi: bug
 **ID:** BUG-E2E-02
 **Powiązane User Story / Epic:** US-04 (#4) / EPIC-02 – DinoKarta i program lojalnościowy
 **Środowisko:** Local – Windows 11; backend FastAPI (`uvicorn`, port 8000) + PostgreSQL 16; frontend Next.js 16 (`npm run dev`, port 3000); przeglądarka Chromium
-**Wersja / Gałąź / Commit:** `develop` @ `a500364`
+**Wersja / Gałąź / Commit:** `develop` @ `aa19759`
 **Priorytet:** Major
 **Przypisany do:** Jakub Góra – UX/Frontend
 **Wykryty w:** [TC-US04-002](../../przypadki-testowe/E2E-sciezka-uzytkownika/tc_us04_002_e2e_naliczenie_punktow_demo_zapis_w_bazie.md) – testy E2E ścieżki użytkownika, 13.12.2026

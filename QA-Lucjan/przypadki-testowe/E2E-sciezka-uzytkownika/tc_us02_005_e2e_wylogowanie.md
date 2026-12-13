@@ -1,7 +1,7 @@
 # Przypadek testowy: TC-US02-005
 
 **ID:** TC-US02-005
-**Tytuł:** Wylogowanie z aplikacji
+**Tytuł:** Wylogowanie z aplikacji i powrót do ekranu logowania
 **Epik / User Story:** EPIC-01 / US-02: Logowanie (GitHub #22)
 **Priorytet MoSCoW:** MUST HAVE
 **Persona:** Andrzej – 47 l., ordynator niechętny współczesnej technologii
@@ -16,11 +16,11 @@
 
 ## Kroki testowe
 1. Otwórz `/profil` i kliknij „Wyloguj”.
-2. Sprawdź `localStorage`.
+2. Sprawdź `localStorage` i adres strony.
 
 ## Oczekiwany rezultat (Expected Result)
 - Token `access_token` zostaje usunięty.
-- Aplikacja informuje o wylogowaniu.
+- Aplikacja wraca do ekranu logowania (`/login`).
 
-## Wynik wykonania (13.12.2026, `develop` @ `a500364`)
-**Passed**. Zgodny z oczekiwanym. Komunikat: „Wylogowano. Wyświetlane są dane podglądowe trybu demo.”.
+## Wynik wykonania (13.12.2026, `develop` @ `aa19759`)
+**Failed**. Token zostaje usunięty, ale aplikacja zostaje na `/profil` i pokazuje dane konta demo („Jan”, `test@email.pl`). Zgłoszenie: [BUG-E2E-07](../../zgloszenia-bledow/E2E-sciezka-uzytkownika/BUG-E2E-07_wylogowanie_nie_wraca_do_ekranu_logowania.md).

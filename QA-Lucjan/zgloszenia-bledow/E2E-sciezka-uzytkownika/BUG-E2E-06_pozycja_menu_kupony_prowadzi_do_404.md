@@ -8,7 +8,7 @@ Tagi: bug
 **ID:** BUG-E2E-06
 **Powiązane User Story / Epic:** — (nawigacja aplikacji)
 **Środowisko:** Local – Windows 11; backend FastAPI (`uvicorn`, port 8000) + PostgreSQL 16; frontend Next.js 16 (`npm run dev`, port 3000); przeglądarka Chromium
-**Wersja / Gałąź / Commit:** `develop` @ `a500364`
+**Wersja / Gałąź / Commit:** `develop` @ `aa19759`
 **Priorytet:** Minor
 **Przypisany do:** Jakub Góra – UX/Frontend
 **Wykryty w:** [TC-NAV-001](../../przypadki-testowe/E2E-sciezka-uzytkownika/tc_nav_001_e2e_pozycje_menu_prowadza_do_ekranow.md) – testy E2E ścieżki użytkownika, 13.12.2026

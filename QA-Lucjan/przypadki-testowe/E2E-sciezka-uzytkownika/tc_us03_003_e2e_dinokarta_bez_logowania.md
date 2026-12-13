@@ -20,5 +20,5 @@
 ## Oczekiwany rezultat (Expected Result)
 - Przekierowanie na `/login` lub komunikat o konieczności zalogowania; żaden kod karty nie jest wyświetlany.
 
-## Wynik wykonania (13.12.2026, `develop` @ `a500364`)
+## Wynik wykonania (13.12.2026, `develop` @ `aa19759`)
 **Failed**. Wyświetla się karta „Jan” z kodem kreskowym `2901234567890` i saldem 120 pkt. Zgłoszenie: [BUG-E2E-04](../../zgloszenia-bledow/E2E-sciezka-uzytkownika/BUG-E2E-04_dinokarta_dostepna_bez_logowania.md).

@@ -13,11 +13,12 @@
 
 ## Testy E2E ścieżki użytkownika (Sprint 3)
 
-Manualne testy E2E pełnej ścieżki po połączeniu Frontendu z Backendem: rejestracja, logowanie i DinoKarta (US-01 – US-04).
+Manualne testy E2E pełnej ścieżki po połączeniu Frontendu z Backendem, weryfikujące kryteria akceptacji US-01 – US-09 sprintu (rejestracja, logowanie, DinoKarta, gazetka, katalog promocji, lista zakupów). Dane testowe: `backend-Dino/seed.py`.
 
-- Przypadki testowe: `przypadki-testowe/E2E-sciezka-uzytkownika/` (11 TC, każdy z sekcją „Wynik wykonania”)
-- Zgłoszenia błędów: `zgloszenia-bledow/E2E-sciezka-uzytkownika/` (BUG-E2E-01 … BUG-E2E-06)
+- Przypadki testowe: `przypadki-testowe/E2E-sciezka-uzytkownika/` (20 TC, każdy z sekcją „Wynik wykonania”)
+- Zgłoszenia błędów: `zgloszenia-bledow/E2E-sciezka-uzytkownika/` (BUG-E2E-01 … BUG-E2E-11)
 - Raport: `raporty-z-testow/raport_E2E_sciezka_uzytkownika.md`
+- Numeracja w testach E2E jest zgodna z treścią zadań sprintu: US-08 = dodawanie, odznaczanie i usuwanie, US-09 = dodawanie z promocji. W GitHub Issues #8/#9 i w tabeli poniżej (testy API QA-4 wg backlogu) jest odwrotnie.
 
 Środowisko: backend `uvicorn app.main:app --port 8000` (katalog `backend-Dino`, PostgreSQL `dino_db`) oraz frontend `npm run dev` (katalog `aplikacja_dino`, port 3000).
 

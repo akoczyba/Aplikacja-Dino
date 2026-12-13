@@ -8,7 +8,7 @@ Tagi: bug
 **ID:** BUG-E2E-03
 **Powiązane User Story / Epic:** US-02 (#22) / EPIC-01 – Moduł autentykacji i konta użytkownika
 **Środowisko:** Local – Windows 11; backend FastAPI (`uvicorn`, port 8000) + PostgreSQL 16; frontend Next.js 16 (`npm run dev`, port 3000); przeglądarka Chromium
-**Wersja / Gałąź / Commit:** `develop` @ `a500364`
+**Wersja / Gałąź / Commit:** `develop` @ `aa19759`
 **Priorytet:** Major
 **Przypisany do:** Jakub Góra – UX/Frontend
 **Wykryty w:** [TC-US02-006](../../przypadki-testowe/E2E-sciezka-uzytkownika/tc_us02_006_e2e_profil_danych_zalogowanego_uzytkownika.md) – testy E2E ścieżki użytkownika, 13.12.2026

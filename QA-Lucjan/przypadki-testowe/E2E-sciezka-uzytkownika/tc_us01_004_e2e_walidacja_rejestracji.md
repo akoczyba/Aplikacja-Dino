@@ -23,5 +23,5 @@
 - A: komunikat „Hasła nie są identyczne.”, brak żądania do API.
 - B: `POST /auth/register` → `409`, komunikat „Konto z tym adresem e-mail już istnieje.”, brak przekierowania i tokena.
 
-## Wynik wykonania (13.12.2026, `develop` @ `a500364`)
+## Wynik wykonania (13.12.2026, `develop` @ `aa19759`)
 **Passed**. Zgodny z oczekiwanym.
