@@ -18,6 +18,7 @@ Manualne testy E2E pełnej ścieżki po połączeniu Frontendu z Backendem, wery
 - Przypadki testowe: `przypadki-testowe/E2E-sciezka-uzytkownika/` (20 TC, każdy z sekcją „Wynik wykonania”)
 - Zgłoszenia błędów: `zgloszenia-bledow/E2E-sciezka-uzytkownika/` (BUG-E2E-01 … BUG-E2E-11)
 - Raport: `raporty-z-testow/raport_E2E_sciezka_uzytkownika.md`
+- Testy automatyczne Playwright: `testy-e2e-playwright/` (21 testów, instrukcja w `testy-e2e-playwright/README.md`), raport: `raporty-z-testow/raport_E2E_playwright.md`
 - Numeracja w testach E2E jest zgodna z treścią zadań sprintu: US-08 = dodawanie, odznaczanie i usuwanie, US-09 = dodawanie z promocji. W GitHub Issues #8/#9 i w tabeli poniżej (testy API QA-4 wg backlogu) jest odwrotnie.
 
 Środowisko: backend `uvicorn app.main:app --port 8000` (katalog `backend-Dino`, PostgreSQL `dino_db`) oraz frontend `npm run dev` (katalog `aplikacja_dino`, port 3000).
