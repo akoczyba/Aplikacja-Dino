@@ -5,6 +5,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+
 interface Consents {
   terms_accepted: boolean;
   privacy_policy_accepted: boolean;
@@ -68,7 +70,7 @@ export default function CardPage() {
     }
 
     try {
-      const response = await fetch('/users/me', {
+      const response = await fetch('${API_URL}/users/me', {
         headers: {
           Authorization: `Bearer ${token}`,
         },

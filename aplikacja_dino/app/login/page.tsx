@@ -4,6 +4,8 @@ import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+
 export default function Login() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -22,7 +24,7 @@ export default function Login() {
 
     setLoading(true);
     try {
-      const res = await fetch("/auth/login", {
+      const res = await fetch(`${API_URL}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -30,11 +32,24 @@ export default function Login() {
 
       const data = await res.json();
 
-      if (!res.ok) {
-        setError(data.message || "Błąd logowania.");
+      if (!res.ok || !data.success) {
+        const firstFieldError = data.field_errors
+          ? Object.values(data.field_errors)[0]
+          : null;
+        setError(
+          (typeof firstFieldError === "string" && firstFieldError) ||
+            data.message ||
+            "Błąd logowania."
+        );
         return;
       }
 
+      const accessToken = data.data?.token?.access_token;
+      if (accessToken) {
+        localStorage.setItem("access_token", accessToken);
+      }
+
+      router.refresh();
       router.push("/");
     } catch {
       setError("Nie udało się połączyć z serwerem.");
