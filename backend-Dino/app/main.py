@@ -6,6 +6,13 @@ from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 import jwt
 from uuid import UUID
+from datetime import datetime, timezone, date
+from typing import Optional, List
+from fastapi import Query
+from sqlalchemy import text
+
+from decimal import Decimal
+from sqlalchemy import or_
 
 from . import models, schemas, security
 from .database import engine, get_db
@@ -235,4 +242,427 @@ def update_consents(
 
     return schemas.ApiResponse(
         message="Zaktualizowano zgody marketingowe.", data=current_user.consents
+    )
+
+
+@app.get("/health", response_model=schemas.ApiResponse[schemas.HealthOut])
+def health_check(db: Session = Depends(get_db)):
+    """Endpoint GET /health dla automatycznych testów CI/QA (BE-1)."""
+    try:
+        db.execute(text("SELECT 1"))
+        db_status = "connected"
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Brak połączenia z bazą danych PostgreSQL.",
+        )
+
+    return schemas.ApiResponse(
+        message="Usługa API działa poprawnie.",
+        data=schemas.HealthOut(
+            status="ok",
+            database=db_status,
+            version=app.version,
+            timestamp=datetime.now(timezone.utc),
+        ),
+    )
+
+
+@app.post(
+    "/loyalty-card/demo-points",
+    response_model=schemas.ApiResponse[schemas.LoyaltyCardOut],
+)
+def add_demo_points(
+    payload: schemas.DemoPointsIn = schemas.DemoPointsIn(),
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Testowe naliczanie punktów do karty użytkownika w trybie demo (BE-1 / US-04)."""
+    if current_user.loyalty_card is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Użytkownik nie posiada przypisanej karty lojalnościowej.",
+        )
+
+    current_user.loyalty_card.points_balance += payload.points
+    db.commit()
+    db.refresh(current_user.loyalty_card)
+
+    return schemas.ApiResponse(
+        message=f"Doliczono {payload.points} pkt w trybie demo.",
+        data=current_user.loyalty_card,
+    )
+
+
+@app.get(
+    "/promotions",
+    response_model=schemas.ApiResponse[List[schemas.PromotionOut]],
+)
+def get_promotions(
+    category: Optional[str] = Query(default=None),
+    search: Optional[str] = Query(default=None),
+    only_valid: bool = Query(default=True),
+    db: Session = Depends(get_db),
+):
+    """Katalog przecenionych produktów z opcjonalnym filtrowaniem po kategorii (BE-3 / US-06)."""
+    query = db.query(models.Promotion).filter(models.Promotion.is_active.is_(True))
+
+    if only_valid:
+        today = date.today()
+        query = query.filter(
+            models.Promotion.valid_from <= today,
+            models.Promotion.valid_to >= today,
+        )
+
+    if category:
+        query = query.filter(models.Promotion.category.ilike(category.strip()))
+
+    if search:
+        pattern = f"%{search.strip()}%"
+        query = query.filter(
+            models.Promotion.title.ilike(pattern)
+            | models.Promotion.description.ilike(pattern)
+        )
+
+    promotions = query.order_by(models.Promotion.category, models.Promotion.title).all()
+    return schemas.ApiResponse(message="Pobrano listę promocji.", data=promotions)
+
+
+@app.get(
+    "/promotions/categories",
+    response_model=schemas.ApiResponse[List[str]],
+)
+def get_promotion_categories(db: Session = Depends(get_db)):
+    """Lista dostępnych kategorii promocji (BE-3 / US-06)."""
+    rows = (
+        db.query(models.Promotion.category)
+        .filter(models.Promotion.is_active.is_(True))
+        .distinct()
+        .order_by(models.Promotion.category)
+        .all()
+    )
+    return schemas.ApiResponse(
+        message="Pobrano kategorie promocji.",
+        data=[row[0] for row in rows],
+    )
+
+
+@app.get(
+    "/leaflet/current",
+    response_model=schemas.ApiResponse[schemas.LeafletOut],
+)
+def get_current_leaflet(db: Session = Depends(get_db)):
+    """Strony aktualnej gazetki promocyjnej (BE-3 / US-05)."""
+    leaflet = (
+        db.query(models.Leaflet)
+        .filter(models.Leaflet.is_current.is_(True))
+        .order_by(models.Leaflet.valid_from.desc())
+        .first()
+    )
+
+    if leaflet is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Brak aktywnej gazetki promocyjnej.",
+        )
+
+    return schemas.ApiResponse(
+        message="Pobrano aktualną gazetkę promocyjną.",
+        data=schemas.LeafletOut(
+            id=leaflet.id,
+            title=leaflet.title,
+            valid_from=leaflet.valid_from,
+            valid_to=leaflet.valid_to,
+            cover_image_url=leaflet.cover_image_url,
+            total_pages=len(leaflet.pages),
+            pages=leaflet.pages,
+        ),
+    )
+
+
+@app.get(
+    "/stores",
+    response_model=schemas.ApiResponse[List[schemas.StoreOut]],
+)
+def get_stores(
+    city: Optional[str] = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    """Lista marketów Dino z bazy (BE-4)."""
+    query = db.query(models.Store).filter(models.Store.is_active.is_(True))
+    if city:
+        query = query.filter(models.Store.city.ilike(f"%{city.strip()}%"))
+
+    stores = query.order_by(models.Store.city, models.Store.name).all()
+    return schemas.ApiResponse(message="Pobrano listę sklepów Dino.", data=stores)
+
+
+@app.post(
+    "/users/me/loyalty/demo-points",
+    response_model=schemas.ApiResponse[schemas.UserOut],
+)
+def add_demo_points_frontend_contract(
+    payload: schemas.DemoPointsIn = schemas.DemoPointsIn(),
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Endpoint dopasowany do wywołania z aplikacji frontendowej Jakuba:
+    POST /users/me/loyalty/demo-points -> zwraca UserOut z zagnieżdżonym loyalty_card.points_balance.
+    """
+    if current_user.loyalty_card is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Użytkownik nie posiada przypisanej karty lojalnościowej.",
+        )
+
+    current_user.loyalty_card.points_balance += payload.points
+    db.commit()
+    db.refresh(current_user)
+
+    return schemas.ApiResponse(
+        message=f"Naliczono +{payload.points} pkt w trybie demo.",
+        data=current_user,
+    )
+
+
+@app.get(
+    "/stores/search",
+    response_model=schemas.ApiResponse[List[schemas.StoreOut]],
+)
+def search_stores(
+    q: Optional[str] = Query(
+        default=None,
+        description="Uniwersalna fraza wyszukiwania (miasto, kod pocztowy lub ulica).",
+    ),
+    city: Optional[str] = Query(default=None, description="Nazwa miasta."),
+    postal_code: Optional[str] = Query(
+        default=None, description="Kod pocztowy (np. '42-224' lub '42-')."
+    ),
+    db: Session = Depends(get_db),
+):
+    """Wyszukiwarka sklepów Dino po nazwie miasta, kodzie pocztowym lub frazie (BE-6 / US-10)."""
+    query = db.query(models.Store).filter(models.Store.is_active.is_(True))
+
+    if q and q.strip():
+        pattern = f"%{q.strip()}%"
+        query = query.filter(
+            or_(
+                models.Store.city.ilike(pattern),
+                models.Store.postal_code.ilike(pattern),
+                models.Store.address.ilike(pattern),
+                models.Store.name.ilike(pattern),
+            )
+        )
+
+    if city and city.strip():
+        query = query.filter(models.Store.city.ilike(f"%{city.strip()}%"))
+
+    if postal_code and postal_code.strip():
+        normalized_postal = postal_code.strip()
+        query = query.filter(models.Store.postal_code.ilike(f"%{normalized_postal}%"))
+
+    stores = query.order_by(models.Store.city, models.Store.name).all()
+    return schemas.ApiResponse(
+        message="Pobrano wyniki wyszukiwania sklepów Dino.",
+        data=stores,
+    )
+
+
+def _build_shopping_list_summary(
+    items: List[models.ShoppingListItem],
+) -> schemas.ShoppingListSummaryOut:
+    total_items = len(items)
+    purchased_items = sum(1 for item in items if item.is_purchased)
+    estimated_total = sum(
+        (
+            (item.estimated_price or Decimal("0.00")) * item.quantity
+            for item in items
+            if not item.is_purchased
+        ),
+        Decimal("0.00"),
+    )
+    return schemas.ShoppingListSummaryOut(
+        total_items=total_items,
+        purchased_items=purchased_items,
+        remaining_items=total_items - purchased_items,
+        estimated_total=estimated_total,
+        items=items,
+    )
+
+
+@app.get(
+    "/shopping-list",
+    response_model=schemas.ApiResponse[schemas.ShoppingListSummaryOut],
+)
+def get_shopping_list(
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Pobiera listę zakupów zalogowanego użytkownika (BE-5 / US-07)."""
+    items = (
+        db.query(models.ShoppingListItem)
+        .filter(models.ShoppingListItem.user_id == current_user.id)
+        .order_by(
+            models.ShoppingListItem.is_purchased.asc(),
+            models.ShoppingListItem.created_at.desc(),
+        )
+        .all()
+    )
+    return schemas.ApiResponse(
+        message="Pobrano listę zakupów.",
+        data=_build_shopping_list_summary(items),
+    )
+
+
+@app.post(
+    "/shopping-list",
+    response_model=schemas.ApiResponse[schemas.ShoppingListItemOut],
+    status_code=status.HTTP_201_CREATED,
+)
+def add_shopping_list_item(
+    item_in: schemas.ShoppingListItemCreate,
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Dodaje produkt do listy zakupów ręcznie lub z katalogu promocji (BE-5 / US-07)."""
+    item_name = item_in.name.strip() if item_in.name else None
+    item_unit = item_in.unit
+    estimated_price = item_in.estimated_price
+
+    if item_in.promotion_id:
+        promo = (
+            db.query(models.Promotion)
+            .filter(models.Promotion.id == item_in.promotion_id)
+            .first()
+        )
+        if promo is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Wybrana promocja nie istnieje.",
+            )
+        if not item_name:
+            item_name = promo.title
+        if item_in.unit == "szt." and promo.unit:
+            item_unit = promo.unit
+        if estimated_price is None:
+            estimated_price = promo.promo_price
+
+    new_item = models.ShoppingListItem(
+        user_id=current_user.id,
+        promotion_id=item_in.promotion_id,
+        name=item_name,
+        quantity=item_in.quantity,
+        unit=item_unit,
+        estimated_price=estimated_price,
+        is_purchased=False,
+    )
+    db.add(new_item)
+    db.commit()
+    db.refresh(new_item)
+
+    return schemas.ApiResponse(
+        message="Dodano produkt do listy zakupów.",
+        data=new_item,
+    )
+
+
+@app.patch(
+    "/shopping-list/{item_id}",
+    response_model=schemas.ApiResponse[schemas.ShoppingListItemOut],
+)
+def update_shopping_list_item(
+    item_id: UUID,
+    item_in: schemas.ShoppingListItemUpdate,
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Aktualizuje status 'kupione', ilość lub nazwę produktu na liście (BE-5 / US-08)."""
+    item = (
+        db.query(models.ShoppingListItem)
+        .filter(
+            models.ShoppingListItem.id == item_id,
+            models.ShoppingListItem.user_id == current_user.id,
+        )
+        .first()
+    )
+    if item is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Pozycja na liście zakupów nie została znaleziona.",
+        )
+
+    if item_in.name is not None:
+        item.name = item_in.name.strip()
+    if item_in.quantity is not None:
+        item.quantity = item_in.quantity
+    if item_in.unit is not None:
+        item.unit = item_in.unit
+    if item_in.is_purchased is not None:
+        item.is_purchased = item_in.is_purchased
+
+    db.commit()
+    db.refresh(item)
+
+    return schemas.ApiResponse(
+        message="Zaktualizowano pozycję na liście zakupów.",
+        data=item,
+    )
+
+
+@app.delete(
+    "/shopping-list/purchased",
+    response_model=schemas.ApiResponse[dict],
+)
+def clear_purchased_items(
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Usuwa wszystkie oznaczone jako 'kupione' produkty z listy użytkownika (BE-5 / US-09)."""
+    deleted_count = (
+        db.query(models.ShoppingListItem)
+        .filter(
+            models.ShoppingListItem.user_id == current_user.id,
+            models.ShoppingListItem.is_purchased.is_(True),
+        )
+        .delete(synchronize_session=False)
+    )
+    db.commit()
+
+    return schemas.ApiResponse(
+        message=f"Usunięto kupione produkty ({deleted_count}).",
+        data={"deleted_count": deleted_count},
+    )
+
+
+@app.delete(
+    "/shopping-list/{item_id}",
+    response_model=schemas.ApiResponse[dict],
+)
+def delete_shopping_list_item(
+    item_id: UUID,
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Usuwa pojedynczy produkt z listy zakupów użytkownika (BE-5 / US-09)."""
+    item = (
+        db.query(models.ShoppingListItem)
+        .filter(
+            models.ShoppingListItem.id == item_id,
+            models.ShoppingListItem.user_id == current_user.id,
+        )
+        .first()
+    )
+    if item is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Pozycja na liście zakupów nie została znaleziona.",
+        )
+
+    db.delete(item)
+    db.commit()
+
+    return schemas.ApiResponse(
+        message="Usunięto produkt z listy zakupów.",
+        data={"deleted_id": str(item_id)},
     )

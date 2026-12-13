@@ -4,11 +4,17 @@ import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+
 export default function Register() {
   const router = useRouter();
   const [email, setEmail] = useState("");
+  const [firstName, setFirstName] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [privacyPolicyAccepted, setPrivacyPolicyAccepted] = useState(false);
+  const [marketingPush, setMarketingPush] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -17,12 +23,12 @@ export default function Register() {
     setError("");
 
     if (!email || !password || !confirmPassword) {
-      setError("Wypełnij wszystkie pola.");
+      setError("Wypełnij wszystkie wymagane pola.");
       return;
     }
 
-    if (password.length < 6) {
-      setError("Hasło musi mieć co najmniej 6 znaków.");
+    if (password.length < 8) {
+      setError("Hasło musi mieć co najmniej 8 znaków.");
       return;
     }
 
@@ -31,22 +37,47 @@ export default function Register() {
       return;
     }
 
+    if (!termsAccepted || !privacyPolicyAccepted) {
+      setError("Zaakceptuj regulamin oraz politykę prywatności.");
+      return;
+    }
+
     setLoading(true);
     try {
-      const res = await fetch("/api/register", {
+      const res = await fetch(`${API_URL}/auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({
+          email,
+          password,
+          first_name: firstName.trim() || null,
+          terms_accepted: termsAccepted,
+          privacy_policy_accepted: privacyPolicyAccepted,
+          marketing_push: marketingPush,
+          marketing_sms: false,
+        }),
       });
 
       const data = await res.json();
 
-      if (!res.ok) {
-        setError(data.message || "Błąd rejestracji.");
+      if (!res.ok || !data.success) {
+        const firstFieldError = data.field_errors
+          ? Object.values(data.field_errors)[0]
+          : null;
+        setError(
+          (typeof firstFieldError === "string" && firstFieldError) ||
+            data.message ||
+            "Błąd rejestracji."
+        );
         return;
       }
 
-      // Po udanej rejestracji przenosi na stronę główną (lub możesz zmienić na "/login")
+      const accessToken = data.data?.token?.access_token;
+      if (accessToken) {
+        localStorage.setItem("access_token", accessToken);
+      }
+
+      router.refresh();
       router.push("/");
     } catch {
       setError("Nie udało się połączyć z serwerem.");
@@ -56,7 +87,7 @@ export default function Register() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-100 px-4">
+    <div className="flex min-h-screen items-center justify-center bg-gray-100 px-4 py-8">
       <div className="w-full max-w-sm rounded-lg bg-white p-6 shadow-md">
         <h1 className="mb-6 text-center text-2xl font-bold text-gray-800">
           Rejestracja
@@ -78,7 +109,20 @@ export default function Register() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="jan@kowalski.pl"
-              className="w-full rounded border border-gray-300 px-3 py-2 text-black focus:border-blue-500 focus:outline-none"
+              className="w-full rounded border border-gray-300 px-3 py-2 text-black focus:border-red-500 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-gray-700">
+              Imię
+            </label>
+            <input
+              type="text"
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+              placeholder="Jan"
+              className="w-full rounded border border-gray-300 px-3 py-2 text-black focus:border-red-500 focus:outline-none"
             />
           </div>
 
@@ -90,8 +134,8 @@ export default function Register() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimum 6 znaków"
-              className="w-full rounded border border-gray-300 px-3 py-2 text-black focus:border-blue-500 focus:outline-none"
+              placeholder="Minimum 8 znaków"
+              className="w-full rounded border border-gray-300 px-3 py-2 text-black focus:border-red-500 focus:outline-none"
             />
           </div>
 
@@ -104,14 +148,46 @@ export default function Register() {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full rounded border border-gray-300 px-3 py-2 text-black focus:border-blue-500 focus:outline-none"
+              className="w-full rounded border border-gray-300 px-3 py-2 text-black focus:border-red-500 focus:outline-none"
             />
+          </div>
+
+          <div className="space-y-2 text-xs text-gray-700">
+            <label className="flex items-start gap-2">
+              <input
+                type="checkbox"
+                checked={termsAccepted}
+                onChange={(e) => setTermsAccepted(e.target.checked)}
+                className="mt-0.5"
+              />
+              <span>Akceptuję regulamin aplikacji (wymagane)</span>
+            </label>
+
+            <label className="flex items-start gap-2">
+              <input
+                type="checkbox"
+                checked={privacyPolicyAccepted}
+                onChange={(e) => setPrivacyPolicyAccepted(e.target.checked)}
+                className="mt-0.5"
+              />
+              <span>Akceptuję politykę prywatności RODO (wymagane)</span>
+            </label>
+
+            <label className="flex items-start gap-2">
+              <input
+                type="checkbox"
+                checked={marketingPush}
+                onChange={(e) => setMarketingPush(e.target.checked)}
+                className="mt-0.5"
+              />
+              <span>Chcę otrzymywać powiadomienia push o promocjach</span>
+            </label>
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded bg-blue-600 py-2 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
+            className="w-full rounded bg-red-600 py-2 font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
           >
             {loading ? "Tworzenie konta..." : "Zarejestruj się"}
           </button>
