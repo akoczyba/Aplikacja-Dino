@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+
 interface UserProfile {
   id: string;
   email: string;
@@ -27,7 +29,7 @@ const promotionalProducts: PromotionalProduct[] = [
   {
     id: 1,
     name: 'Kawa ziarnista Arabica 1kg',
-    image: '/brak_obrazka.jpg', // Upewnij się, że pliki istnieją w public/products/
+    image: '/brak_obrazka.jpg',
     promo: '-25% z kartą lojalnościową',
   },
   {
@@ -69,7 +71,6 @@ export default function HomePage() {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        // Sprawdzamy typowe klucze w localStorage, pod którymi login/page.tsx może zapisywać access_token
         const token =
           localStorage.getItem('access_token') ||
           localStorage.getItem('token');
@@ -80,7 +81,7 @@ export default function HomePage() {
           return;
         }
 
-        const response = await fetch('/users/me', {
+        const response = await fetch(`${API_URL}/users/me`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -92,7 +93,6 @@ export default function HomePage() {
             setUser(result.data);
           }
         } else {
-          // Jeśli token wygasł lub jest nieprawidłowy (HTTP 401), czyścimy stan
           setUser(null);
         }
       } catch (error) {
@@ -106,26 +106,27 @@ export default function HomePage() {
     fetchUser();
   }, []);
 
-  // Jeśli użytkownik nie podał imienia przy rejestracji (first_name === null), wyświetlamy jego e-mail
   const displayName = user?.first_name || user?.email;
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
-      {/* Pasek górny */}
       <header className="fixed top-0 left-0 right-0 z-50 flex h-16 items-center justify-between border-b border-gray-200 bg-white px-6 shadow-sm">
-        {/* Lewy górny róg: Logo + dynamiczne powitanie */}
         <div className="flex items-center gap-3">
           <Image
             src="/logo.png"
             alt="Logo aplikacji"
             width={120}
             height={36}
-            style={{ width: "auto", height: "auto" }}
+            style={{ width: 'auto', height: 'auto' }}
             className="object-contain"
           />
+          {!loading && displayName && (
+            <span className="text-sm font-medium text-gray-700">
+              Cześć, {displayName}
+            </span>
+          )}
         </div>
 
-        {/* Prawy górny róg: Przycisk logowania widoczny tylko dla niezalogowanych */}
         <div>
           {!loading && !user && (
             <Link
@@ -138,7 +139,6 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* Pasek boczny po lewej stronie */}
       <aside className="fixed top-16 left-0 bottom-0 z-40 w-64 border-r border-gray-200 bg-white p-4">
         <nav className="flex flex-col space-y-2">
           <Link
@@ -178,7 +178,6 @@ export default function HomePage() {
         </nav>
       </aside>
 
-      {/* Główna treść strony */}
       <main className="pt-16 pl-64">
         <div className="p-8">
           <h1 className="mb-4 text-2xl font-bold">Witaj w aplikacji Dino!</h1>
@@ -186,14 +185,12 @@ export default function HomePage() {
             Sprawdź aktualne promocje przygotowane specjalnie dla Ciebie.
           </p>
 
-          {/* Siatka produktów w promocji (2 kolumny) */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {promotionalProducts.map((product) => (
               <div
                 key={product.id}
                 className="flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md"
               >
-                {/* Obrazek produktu */}
                 <div className="relative h-48 w-full bg-gray-100">
                   <Image
                     src={product.image}
@@ -205,7 +202,6 @@ export default function HomePage() {
                   />
                 </div>
 
-                {/* Treść kafelka: promocja i nazwa produktu */}
                 <div className="flex flex-1 flex-col justify-between p-5">
                   <div>
                     <span className="inline-block rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
