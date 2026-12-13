@@ -12,8 +12,8 @@ interface ShoppingItem {
 }
 
 const INITIAL_ITEMS: ShoppingItem[] = [
-  { id: '1', name: 'Mleko 2%', quantity: '2 szt.', bought: false },
-  { id: '2', name: 'Chleb razowy', quantity: '1 szt.', bought: false },
+  { id: '1', name: 'Mleko 1l', quantity: '2 szt.', bought: false },
+  { id: '2', name: 'Chleb tostowy', quantity: '1 szt.', bought: false },
   { id: '3', name: 'Jabłka', quantity: '1 kg', bought: true },
 ];
 
