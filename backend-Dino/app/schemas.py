@@ -171,32 +171,51 @@ class StoreOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-class ShoppingListItem(Base):
-    """Model ORM odpowiadający tabeli 'shopping_list_items' (Lista Zakupów US-07 – US-09)."""
+class ShoppingListItemCreate(BaseModel):
+    """Dane nowej pozycji na liście zakupów: wpis ręczny lub z katalogu promocji (BE-5 / US-07)."""
 
-    __tablename__ = "shopping_list_items"
+    name: Optional[str] = Field(default=None, max_length=200)
+    quantity: int = Field(default=1, ge=1, le=999)
+    unit: str = Field(default="szt.", min_length=1, max_length=30)
+    estimated_price: Optional[Decimal] = Field(default=None, ge=0, max_digits=10, decimal_places=2)
+    promotion_id: Optional[UUID] = None
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    user_id = Column(
-        UUID(as_uuid=True),
-        ForeignKey("users.id", ondelete="CASCADE"),
-        index=True,
-        nullable=False,
-    )
-    promotion_id = Column(
-        UUID(as_uuid=True),
-        ForeignKey("promotions.id", ondelete="SET NULL"),
-        nullable=True,
-    )
-    name = Column(String(200), nullable=False)
-    quantity = Column(Integer, nullable=False, default=1)
-    unit = Column(String(30), nullable=False, default="szt.")
-    estimated_price = Column(Numeric(10, 2), nullable=True)
-    is_purchased = Column(Boolean, nullable=False, default=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(
-        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
-    )
+    @model_validator(mode="after")
+    def name_or_promotion_required(self):
+        """Pozycja musi mieć nazwę albo wskazywać promocję, z której nazwa zostanie pobrana."""
+        if not (self.name and self.name.strip()) and self.promotion_id is None:
+            raise ValueError("Podaj nazwę produktu lub wybierz promocję.")
+        return self
 
-    user = relationship("User")
-    promotion = relationship("Promotion")
+
+class ShoppingListItemUpdate(BaseModel):
+    """Częściowa aktualizacja pozycji na liście zakupów (BE-5 / US-08)."""
+
+    name: Optional[str] = Field(default=None, min_length=1, max_length=200)
+    quantity: Optional[int] = Field(default=None, ge=1, le=999)
+    unit: Optional[str] = Field(default=None, min_length=1, max_length=30)
+    is_purchased: Optional[bool] = None
+
+
+class ShoppingListItemOut(BaseModel):
+    """Pojedyncza pozycja listy zakupów zwracana do aplikacji (BE-5)."""
+
+    id: UUID
+    promotion_id: Optional[UUID]
+    name: str
+    quantity: int
+    unit: str
+    estimated_price: Optional[Decimal]
+    is_purchased: bool
+    created_at: Optional[datetime]
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ShoppingListSummaryOut(BaseModel):
+    """Lista zakupów użytkownika wraz z podsumowaniem (BE-5 / US-07)."""
+
+    total_items: int
+    purchased_items: int
+    remaining_items: int
+    estimated_total: Decimal
+    items: List[ShoppingListItemOut]
