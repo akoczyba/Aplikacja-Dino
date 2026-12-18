@@ -110,74 +110,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
-      <header className="fixed top-0 left-0 right-0 z-50 flex h-16 items-center justify-between border-b border-gray-200 bg-white px-6 shadow-sm">
-        <div className="flex items-center gap-3">
-          <Image
-            src="/logo.png"
-            alt="Logo aplikacji"
-            width={120}
-            height={36}
-            style={{ width: 'auto', height: 'auto' }}
-            className="object-contain"
-          />
-          {!loading && displayName && (
-            <span className="text-sm font-medium text-gray-700">
-              Cześć, {displayName}
-            </span>
-          )}
-        </div>
-
-        <div>
-          {!loading && !user && (
-            <Link
-              href="/login"
-              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700"
-            >
-              Logowanie
-            </Link>
-          )}
-        </div>
-      </header>
-
-      <aside className="fixed top-16 left-0 bottom-0 z-40 w-64 border-r border-gray-200 bg-white p-4">
-        <nav className="flex flex-col space-y-2">
-          <Link
-            href="/"
-            className="rounded-lg bg-red-500 px-4 py-2.5 text-sm font-medium text-white transition-colors"
-          >
-            Pulpit
-          </Link>
-
-          <Link
-            href="/lista"
-            className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-black-700 transition-colors hover:bg-red-200"
-          >
-            Lista Zakupów
-          </Link>
-
-          <Link
-            href="/karta"
-            className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-black-700 transition-colors hover:bg-red-200"
-          >
-            Karta
-          </Link>
-
-          <Link
-            href="/kupony"
-            className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-black-700 transition-colors hover:bg-red-200"
-          >
-            Kupony
-          </Link>
-
-          <Link
-            href="/profil"
-            className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-black-700 transition-colors hover:bg-red-200"
-          >
-            Profil
-          </Link>
-        </nav>
-      </aside>
-
+      
       <main className="pt-16 pl-64">
         <div className="p-8">
           <h1 className="mb-4 text-2xl font-bold">Witaj w aplikacji Dino!</h1>
