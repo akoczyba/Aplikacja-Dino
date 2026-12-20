@@ -18,55 +18,37 @@ interface UserProfile {
   };
 }
 
-interface PromotionalProduct {
-  id: number;
-  name: string;
-  image: string;
-  promo: string;
+interface Promotion {
+  id: string;
+  title: string;
+  description: string | null;
+  category: string;
+  regular_price: string | number;
+  promo_price: string | number;
+  discount_label: string | null;
+  unit: string;
+  image_url: string | null;
+  requires_app_card: boolean;
+  valid_from: string;
+  valid_to: string;
 }
 
-const promotionalProducts: PromotionalProduct[] = [
-  {
-    id: 1,
-    name: 'Kawa ziarnista Arabica 1kg',
-    image: '/brak_obrazka.jpg',
-    promo: '-25% z kartą lojalnościową',
-  },
-  {
-    id: 2,
-    name: 'Oliwa z oliwek Extra Virgin 750ml',
-    image: '/brak_obrazka.jpg',
-    promo: 'Drugi produkt 50% taniej',
-  },
-  {
-    id: 3,
-    name: 'Miód wielokwiatowy naturalny 400g',
-    image: '/brak_obrazka.jpg',
-    promo: 'Cena specjalna: 19,99 zł',
-  },
-  {
-    id: 4,
-    name: 'Herbata zielona liściasta 200g',
-    image: '/brak_obrazka.jpg',
-    promo: '2 + 1 gratis',
-  },
-  {
-    id: 5,
-    name: 'Masło ekstra 82% 200g',
-    image: '/brak_obrazka.jpg',
-    promo: '3 + 1 gratis z aplikacją',
-  },
-  {
-    id: 6,
-    name: 'Sok pomarańczowy 100% 1L',
-    image: '/brak_obrazka.jpg',
-    promo: '-30% przy zakupie 2 szt.',
-  },
-];
+function formatPrice(value: string | number): string {
+  const num = typeof value === 'number' ? value : parseFloat(value);
+  if (Number.isNaN(num)) return String(value);
+  return num.toFixed(2).replace('.', ',');
+}
 
 export default function HomePage() {
   const [user, setUser] = useState<UserProfile | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loadingUser, setLoadingUser] = useState(true);
+
+  const [categories, setCategories] = useState<string[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<string>('Wszystkie');
+  const [promotions, setPromotions] = useState<Promotion[]>([]);
+  const [loadingPromotions, setLoadingPromotions] = useState(true);
+  const [promotionsError, setPromotionsError] = useState<string | null>(null);
+  const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -77,7 +59,7 @@ export default function HomePage() {
 
         if (!token) {
           setUser(null);
-          setLoading(false);
+          setLoadingUser(false);
           return;
         }
 
@@ -99,122 +81,190 @@ export default function HomePage() {
         console.error('Błąd podczas pobierania danych użytkownika:', error);
         setUser(null);
       } finally {
-        setLoading(false);
+        setLoadingUser(false);
       }
     };
 
     fetchUser();
   }, []);
 
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const response = await fetch(`${API_URL}/promotions/categories`);
+        if (!response.ok) return;
+        const result = await response.json();
+        if (result.success && Array.isArray(result.data)) {
+          setCategories(result.data);
+        }
+      } catch (error) {
+        console.error('Błąd podczas pobierania kategorii promocji:', error);
+      }
+    };
+
+    fetchCategories();
+  }, []);
+
+  useEffect(() => {
+    const fetchPromotions = async () => {
+      setLoadingPromotions(true);
+      setPromotionsError(null);
+
+      try {
+        const params = new URLSearchParams({ only_valid: 'false' });
+        if (selectedCategory !== 'Wszystkie') {
+          params.set('category', selectedCategory);
+        }
+
+        const response = await fetch(
+          `${API_URL}/promotions?${params.toString()}`
+        );
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const result = await response.json();
+        if (result.success && Array.isArray(result.data)) {
+          setPromotions(result.data);
+        } else {
+          setPromotions([]);
+        }
+      } catch (error) {
+        console.error('Błąd podczas pobierania promocji:', error);
+        setPromotionsError('Nie udało się pobrać promocji z bazy danych.');
+        setPromotions([]);
+      } finally {
+        setLoadingPromotions(false);
+      }
+    };
+
+    fetchPromotions();
+  }, [selectedCategory]);
+
   const displayName = user?.first_name || user?.email;
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
-      <header className="fixed top-0 left-0 right-0 z-50 flex h-16 items-center justify-between border-b border-gray-200 bg-white px-6 shadow-sm">
-        <div className="flex items-center gap-3">
-          <Image
-            src="/logo.png"
-            alt="Logo aplikacji"
-            width={120}
-            height={36}
-            style={{ width: 'auto', height: 'auto' }}
-            className="object-contain"
-          />
-          {!loading && displayName && (
-            <span className="text-sm font-medium text-gray-700">
-              Cześć, {displayName}
-            </span>
-          )}
-        </div>
 
-        <div>
-          {!loading && !user && (
-            <Link
-              href="/login"
-              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700"
-            >
-              Logowanie
-            </Link>
-          )}
-        </div>
-      </header>
-
-      <aside className="fixed top-16 left-0 bottom-0 z-40 w-64 border-r border-gray-200 bg-white p-4">
-        <nav className="flex flex-col space-y-2">
-          <Link
-            href="/"
-            className="rounded-lg bg-red-500 px-4 py-2.5 text-sm font-medium text-white transition-colors"
-          >
-            Pulpit
-          </Link>
-
-          <Link
-            href="/lista"
-            className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-black-700 transition-colors hover:bg-red-200"
-          >
-            Lista Zakupów
-          </Link>
-
-          <Link
-            href="/karta"
-            className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-black-700 transition-colors hover:bg-red-200"
-          >
-            Karta
-          </Link>
-
-          <Link
-            href="/kupony"
-            className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-black-700 transition-colors hover:bg-red-200"
-          >
-            Kupony
-          </Link>
-
-          <Link
-            href="/profil"
-            className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-medium text-black-700 transition-colors hover:bg-red-200"
-          >
-            Profil
-          </Link>
-        </nav>
-      </aside>
-
-      <main className="pt-16 pl-64">
+      <main className="pt-16 pl-48">
         <div className="p-8">
-          <h1 className="mb-4 text-2xl font-bold">Witaj w aplikacji Dino!</h1>
+          <h1 className="mb-2 text-2xl font-bold">Witaj w aplikacji Dino!</h1>
           <p className="mb-6 text-gray-600">
-            Sprawdź aktualne promocje przygotowane specjalnie dla Ciebie.
+            Sprawdź obecnie trwające promocje.
           </p>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {promotionalProducts.map((product) => (
-              <div
-                key={product.id}
-                className="flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md"
-              >
-                <div className="relative h-48 w-full bg-gray-100">
-                  <Image
-                    src={product.image}
-                    alt={product.name}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                    loading="eager"
-                    className="object-cover"
-                  />
-                </div>
-
-                <div className="flex flex-1 flex-col justify-between p-5">
-                  <div>
-                    <span className="inline-block rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
-                      {product.promo}
-                    </span>
-                    <h2 className="mt-3 text-lg font-semibold text-gray-900">
-                      {product.name}
-                    </h2>
-                  </div>
-                </div>
-              </div>
-            ))}
+          {/* Filtry kategorii */}
+          <div className="mb-6 flex flex-wrap gap-2">
+            {['Wszystkie', ...categories].map((category) => {
+              const isActive = selectedCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  onClick={() => setSelectedCategory(category)}
+                  className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                    isActive
+                      ? 'bg-red-600 text-white'
+                      : 'border border-gray-300 bg-white text-gray-700 hover:bg-red-50'
+                  }`}
+                >
+                  {category}
+                </button>
+              );
+            })}
           </div>
+
+          {loadingPromotions ? (
+            <p className="text-gray-600">Ładowanie promocji...</p>
+          ) : promotionsError ? (
+            <p className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">
+              {promotionsError}
+            </p>
+          ) : promotions.length === 0 ? (
+            <p className="rounded-lg border border-gray-200 bg-white p-6 text-gray-600">
+              Brak promocji dla wybranej kategorii.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {promotions.map((product) => {
+                const imgSrc =
+                  brokenImages[product.id] || !product.image_url
+                    ? '/brak_obrazka.jpg'
+                    : product.image_url;
+
+                return (
+                  <div
+                    key={product.id}
+                    className="flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md"
+                  >
+                    <div className="relative h-64 w-full bg-gray-100">
+                      <Image
+                        src={imgSrc}
+                        alt={product.title}
+                        fill
+                        unoptimized
+                        sizes="(max-width: 768px) 100vw, 50vw"
+                        loading="eager"
+                        className="object-cover"
+                        onError={() =>
+                          setBrokenImages((prev) => ({
+                            ...prev,
+                            [product.id]: true,
+                          }))
+                        }
+                      />
+                    </div>
+
+                    <div className="flex flex-1 flex-col justify-between p-5">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="inline-block rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
+                            {product.category}
+                          </span>
+                          {product.requires_app_card && (
+                            <span className="inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800">
+                              Karta Dino
+                            </span>
+                          )}
+                        </div>
+
+                        <h2 className="mt-3 text-lg font-semibold text-gray-900">
+                          {product.title}
+                        </h2>
+
+                        {product.description && (
+                          <p className="mt-1 text-sm text-gray-600">
+                            {product.description}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="mt-4 flex items-center justify-between gap-3 border-t border-gray-100 pt-3">
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-2xl font-bold text-red-600">
+                            {formatPrice(product.promo_price)} zł
+                          </span>
+                          <span className="text-sm text-gray-400 line-through">
+                            {formatPrice(product.regular_price)} zł
+                          </span>
+                          <span className="text-xs text-gray-500">
+                            / {product.unit}
+                          </span>
+                        </div>
+
+                        {product.discount_label && (
+                          <span className="shrink-0 rounded-lg bg-red-600 px-3 py-1.5 text-lg font-extrabold text-white shadow-sm">
+                            {product.discount_label}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </main>
     </div>

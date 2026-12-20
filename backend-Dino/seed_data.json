@@ -50,7 +50,7 @@
             "promo_price": 2.99,
             "discount_label": "-30%",
             "unit": "szt.",
-            "image_url": "https://placehold.co/400x400/e60000/ffffff?text=Mleko+3.2%25",
+            "image_url": "/poledwica.jpg",
             "requires_app_card": true,
             "valid_from": "2026-12-01",
             "valid_to": "2026-12-31"
@@ -63,7 +63,7 @@
             "promo_price": 4.99,
             "discount_label": "-37%",
             "unit": "szt.",
-            "image_url": "https://placehold.co/400x400/e60000/ffffff?text=Maslo+Ekstra",
+            "image_url": "/poledwica.jpg",
             "requires_app_card": true,
             "valid_from": "2026-12-01",
             "valid_to": "2026-12-31"
@@ -76,7 +76,7 @@
             "promo_price": 24.90,
             "discount_label": "-28%",
             "unit": "kg",
-            "image_url": "https://placehold.co/400x400/e60000/ffffff?text=Poledwica+Sopocka",
+            "image_url": "/maslo.jpg",
             "requires_app_card": false,
             "valid_from": "2026-12-01",
             "valid_to": "2026-12-31"
@@ -89,7 +89,7 @@
             "promo_price": 17.49,
             "discount_label": "-27%",
             "unit": "kg",
-            "image_url": "https://placehold.co/400x400/e60000/ffffff?text=Filet+z+Kurczaka",
+            "image_url": "/maslo.jpg",
             "requires_app_card": true,
             "valid_from": "2026-12-01",
             "valid_to": "2026-12-31"
@@ -102,7 +102,7 @@
             "promo_price": 5.49,
             "discount_label": "-39%",
             "unit": "kg",
-            "image_url": "https://placehold.co/400x400/2e7d32/ffffff?text=Mandarynki",
+            "image_url": "/poledwica.jpg",
             "requires_app_card": false,
             "valid_from": "2026-12-01",
             "valid_to": "2026-12-31"
@@ -115,7 +115,7 @@
             "promo_price": 9.99,
             "discount_label": "-33%",
             "unit": "kg",
-            "image_url": "https://placehold.co/400x400/2e7d32/ffffff?text=Pomidory+Malinowe",
+            "image_url": "/poledwica.jpg",
             "requires_app_card": false,
             "valid_from": "2026-12-01",
             "valid_to": "2026-12-31"
@@ -128,7 +128,7 @@
             "promo_price": 54.99,
             "discount_label": "-27%",
             "unit": "op.",
-            "image_url": "https://placehold.co/400x400/1565c0/ffffff?text=Lavazza+1kg",
+            "image_url": "/maslo.jpg",
             "requires_app_card": true,
             "valid_from": "2026-12-01",
             "valid_to": "2026-12-31"
@@ -141,7 +141,7 @@
             "promo_price": 10.74,
             "discount_label": "-28%",
             "unit": "zgrz.",
-            "image_url": "https://placehold.co/400x400/1565c0/ffffff?text=Cisowianka+6x1.5L",
+            "image_url": "/maslo.jpg",
             "requires_app_card": false,
             "valid_from": "2026-12-01",
             "valid_to": "2026-12-31"
