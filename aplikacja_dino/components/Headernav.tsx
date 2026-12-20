@@ -108,7 +108,7 @@ export default function Header() {
     <>
       <header className="fixed top-0 left-0 right-0 z-50 flex h-16 items-center justify-between border-b border-gray-200 bg-white shadow-sm">
         <div className="flex h-full items-center gap-3">
-          <div className="flex h-full items-center gap-3 px-6.5 h-full w-[var(--asidenav)] ">
+          <div className="flex h-full items-center gap-3 px-6.5 h-full w-48 ">
             <Image
               src="/logo.png"
               alt="Logo aplikacji"
@@ -138,7 +138,7 @@ export default function Header() {
       </header>
 
       {showAside && (
-        <aside className="fixed top-16 left-0 bottom-0 z-40 w-[var(--asidenav)] border-r border-gray-200 bg-white p-4">
+        <aside className="fixed top-16 left-0 bottom-0 z-40 w-48 border-r border-gray-200 bg-white p-4">
           <nav className="flex flex-col space-y-2">
             {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
               const isActive =
